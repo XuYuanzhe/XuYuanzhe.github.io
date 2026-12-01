@@ -1,0 +1,143 @@
+<!DOCTYPE html> <html lang="zh-CN"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> 从单 Agent 到企业级 Workflow：讲透 Agent 的 7 种主流架构 | Xu Yuanzhe </title> <meta name="author" content="Xu Yuanzhe"> <meta name="description" content="Single Agent、ReAct、Plan &amp; Execute、Multi-Agent、Router + Skill、Blackboard、Graph / Workflow，逐一拆解它们到底在解决什么问题，以及面对一个具体业务该怎么选。"> <meta name="keywords" content="jekyll, jekyll-theme, academic-website, portfolio-website"> <link rel="stylesheet" href="/assets/css/bootstrap.min.css?a4b3f509e79c54a512b890d73235ef04"> <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mdbootstrap@4.20.0/css/mdb.min.css" integrity="sha256-jpjYvU3G3N6nrrBwXJoVEYI/0zw8htfFnhT9ljN3JJw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-table@1.22.4/dist/bootstrap-table.min.css" integrity="sha256-uRX+PiRTR4ysKFRCykT8HLuRCub26LgXJZym3Yeom1c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="/assets/css/academicons.min.css?f0b7046b84e425c55f3463ac249818f5"> <link defer rel="stylesheet" href="/assets/css/scholar-icons.css?62b2ac103a88034e6882a5be5f3e2772"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8C%9A&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?d41d8cd98f00b204e9800998ecf8427e"> <link rel="canonical" href="https://xuyuanzhe.github.io/blog/2026/agent-architectures/"> <script src="/assets/js/theme.js?a81d82887dd692e91686b43de4542f18"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav "> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> <span class="font-weight-bold">Xu</span> Yuanzhe </a> <button class="navbar-toggler collapsed ml-auto" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse text-right" id="navbarNav"> <ul class="navbar-nav ml-auto flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">关于我 </a> </li> <li class="nav-item active"> <a class="nav-link" href="/blog/">博客 </a> </li> <li class="nav-item "> <a class="nav-link" href="/repositories/">GitHub 仓库 </a> </li> <li class="toggle-container"> <button id="light-toggle" title="Change theme"> <i class="ti ti-sun-moon" id="light-toggle-system"></i> <i class="ti ti-moon-filled" id="light-toggle-dark"></i> <i class="ti ti-sun-filled" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">从单 Agent 到企业级 Workflow：讲透 Agent 的 7 种主流架构</h1> <p class="post-meta"> 创建于 2026 年 10 月 30 日 </p> <p class="post-tags"> <a href="/blog/2026"> <i class="fa-solid fa-calendar fa-sm"></i> 2026 </a>   ·   <a href="/blog/tag/ai"> <i class="fa-solid fa-hashtag fa-sm"></i> AI,</a>   <a href="/blog/tag/agent"> <i class="fa-solid fa-hashtag fa-sm"></i> Agent,</a>   <a href="/blog/tag/workflow"> <i class="fa-solid fa-hashtag fa-sm"></i> Workflow,</a>   <a href="/blog/tag/architecture"> <i class="fa-solid fa-hashtag fa-sm"></i> Architecture</a>   ·   <a href="/blog/category/%E6%8A%80%E6%9C%AF"> <i class="fa-solid fa-tag fa-sm"></i> 技术</a> </p> </header> <article class="post-content"> <div id="table-of-contents"> <ul id="toc" class="section-nav"> <li class="toc-entry toc-h1"> <a href="#%E4%BB%8E%E5%8D%95-agent-%E5%88%B0%E4%BC%81%E4%B8%9A%E7%BA%A7-workflow%E8%AE%B2%E9%80%8F-agent-%E7%9A%84-7-%E7%A7%8D%E4%B8%BB%E6%B5%81%E6%9E%B6%E6%9E%84">从单 Agent 到企业级 Workflow：讲透 Agent 的 7 种主流架构</a> <ul> <li class="toc-entry toc-h2"><a href="#01-%E9%97%AE%E9%A2%98%E5%8F%98%E4%BA%86%E4%BB%8E%E4%BC%9A%E4%B8%8D%E4%BC%9A%E7%AD%94%E5%88%B0%E6%80%8E%E4%B9%88%E5%81%9A%E5%AE%8C">01 问题变了：从“会不会答”到“怎么做完”</a></li> <li class="toc-entry toc-h2"><a href="#02-%E6%9E%B6%E6%9E%84%E7%9A%84%E6%9C%AC%E8%B4%A8%E6%98%AF%E7%AE%A1%E7%90%86%E4%B8%8D%E7%A1%AE%E5%AE%9A%E6%80%A7">02 架构的本质，是管理不确定性</a></li> <li class="toc-entry toc-h2"> <a href="#03-%E7%AC%AC%E4%B8%80%E7%BB%84%E5%8D%95%E4%B8%AA-agent-%E6%80%8E%E4%B9%88%E5%81%9A%E5%86%B3%E7%AD%96">03 第一组：单个 Agent 怎么做决策</a> <ul> <li class="toc-entry toc-h3"><a href="#1-single-agent">1. Single Agent</a></li> <li class="toc-entry toc-h3"><a href="#2-react">2. ReAct</a></li> <li class="toc-entry toc-h3"><a href="#3-plan--execute">3. Plan &amp; Execute</a></li> </ul> </li> <li class="toc-entry toc-h2"> <a href="#04-%E7%AC%AC%E4%BA%8C%E7%BB%84%E5%A4%9A%E7%A7%8D%E8%83%BD%E5%8A%9B%E6%80%8E%E4%B9%88%E7%BB%84%E7%BB%87">04 第二组：多种能力怎么组织</a> <ul> <li class="toc-entry toc-h3"><a href="#4-multi-agent">4. Multi-Agent</a></li> <li class="toc-entry toc-h3"><a href="#5-router--skill">5. Router + Skill</a></li> <li class="toc-entry toc-h3"><a href="#6-blackboard">6. Blackboard</a></li> </ul> </li> <li class="toc-entry toc-h2"> <a href="#05-%E7%AC%AC%E4%B8%89%E7%BB%84%E8%A6%81%E4%B8%8A%E7%94%9F%E4%BA%A7%E5%B0%B1%E5%BE%97%E5%8F%AF%E6%8E%A7">05 第三组：要上生产，就得可控</a> <ul> <li class="toc-entry toc-h3"><a href="#7-graph--workflow">7. Graph / Workflow</a></li> </ul> </li> <li class="toc-entry toc-h2"><a href="#06-%E6%80%8E%E4%B9%88%E9%80%89%E4%BB%8E%E4%BB%BB%E5%8A%A1%E6%9C%AC%E8%BA%AB%E5%87%BA%E5%8F%91">06 怎么选：从任务本身出发</a></li> <li class="toc-entry toc-h2"><a href="#07-%E7%9C%9F%E5%AE%9E%E7%B3%BB%E7%BB%9F%E5%BE%80%E5%BE%80%E6%98%AF%E7%BB%84%E5%90%88">07 真实系统往往是组合</a></li> <li class="toc-entry toc-h2"><a href="#%E5%86%99%E5%9C%A8%E6%9C%80%E5%90%8E%E5%88%AB%E4%B8%80%E4%B8%8A%E6%9D%A5%E5%B0%B1%E5%81%9A%E8%B6%85%E7%BA%A7-agent">写在最后：别一上来就做“超级 Agent”</a></li> </ul> </li> </ul> </div> <hr> <div id="markdown-content"> <h1 id="从单-agent-到企业级-workflow讲透-agent-的-7-种主流架构">从单 Agent 到企业级 Workflow：讲透 Agent 的 7 种主流架构</h1> <p>看过不少 Agent 的文章，绕不开的几个词是：Single Agent、ReAct、Plan &amp; Execute、Multi-Agent、Router、Skill、Workflow、Graph。</p> <p>架构图也越画越复杂。最早的架构只是“用户 → LLM → 答案”；后来加上 Agent 和 Tools，再后来就变成了下面这样：</p> <pre><code class="language-mermaid">graph LR
+    U[用户] --&gt; R[Router]
+    R --&gt; A1[Agent A]
+    R --&gt; A2[Agent B]
+    R --&gt; A3[Agent C]
+    A1 --&gt; T[Tools / MCP / RAG / Memory]
+    A2 --&gt; T
+    A3 --&gt; T
+    T --&gt; W[Workflow]
+    W --&gt; S[ERP / CRM / MES / 数据库]
+    style U fill:#e3f2fd
+    style R fill:#e8f5e9
+    style A1 fill:#fff3e0
+    style A2 fill:#fff3e0
+    style A3 fill:#fff3e0
+    style T fill:#f3e5f5
+    style W fill:#e8f5e9
+    style S fill:#e3f2fd
+</code></pre> <p>看到这种图，很容易冒出一个念头：是不是越复杂越先进？</p> <p>我的答案是<strong>不一定</strong>。在客服问答场景上 Multi-Agent，多半是给自己添堵；反过来，一个跨系统、跨角色、带审批的业务流程，还让一个 LLM 自由发挥，早晚要出事。</p> <p>所以真正该问的，不是“现在最先进的 Agent 架构是什么”，而是面对这个具体业务：<strong>该给 Agent 多少自由度，又该加多少工程约束？</strong></p> <p>下面按这个思路，把主流的 7 种架构过一遍。</p> <h2 id="01-问题变了从会不会答到怎么做完">01 问题变了：从“会不会答”到“怎么做完”</h2> <p>早期的 AI 应用很简单。用户问“什么是 RAG”，模型答；让它总结一篇文章，模型总结。</p> <p>企业开始用 Agent 之后，需求变了。比如“帮我分析这个客户为什么最近采购量下降，然后制定跟进计划，并创建一个销售任务”。这一句话背后，AI 要查 CRM、订单、客服记录，要分析、要判断，再调用系统创建任务。</p> <p>这就不是聊天机器人了，随之冒出一串问题：</p> <ul> <li><strong>谁决定下一步做什么？</strong></li> <li><strong>谁管理上下文和中间状态？</strong></li> <li><strong>失败了谁重试？权限谁控制？</strong></li> <li><strong>什么时候必须让人介入？</strong></li> </ul> <p>Agent 架构，本质上就是在回答这些问题。</p> <h2 id="02-架构的本质是管理不确定性">02 架构的本质，是管理不确定性</h2> <p>LLM 推理能力强，但天然不确定。同一个“订单为什么没发货”的问题，它这次可能先查订单再查库存，下次可能先查物流，发现没有单号再回头查订单。对探索型任务，这种自由是优势。</p> <p>但生产系统里有些东西不能“自由”。比如“退款超过 5000 元必须人工审批”，这是业务规则，不是建议。AI 可以判断“这笔订单 6800 元，需要审批”，但要不要进审批流，最好由确定性的系统规则来控制。</p> <p>这条原则会贯穿后面所有架构：</p> <blockquote> <p><strong>让 LLM 处理需要推理的部分，让工程系统处理需要确定性的部分。</strong></p> </blockquote> <p>后面每一种架构，都是在这两者之间重新划线。</p> <h2 id="03-第一组单个-agent-怎么做决策">03 第一组：单个 Agent 怎么做决策</h2> <h3 id="1-single-agent">1. Single Agent</h3> <p>结构最简单：用户 → Agent → LLM → Tool → 输出。</p> <pre><code class="language-mermaid">graph LR
+    U[用户] --&gt; AG[Agent]
+    AG --&gt; LLM[LLM]
+    LLM --&gt; T[Tool]
+    T --&gt; O[输出]
+    style U fill:#e3f2fd
+    style AG fill:#e8f5e9
+    style LLM fill:#fff3e0
+    style T fill:#f3e5f5
+    style O fill:#e3f2fd
+</code></pre> <p>它可能是最容易被低估的一种。“查一下今天的销售额”这种任务，理解问题、调用工具、返回结果，三步就完了，没必要拆成 Query Agent、Data Agent、Analysis Agent、Report Agent。</p> <p>简单本身就是能力：调试容易，成本低，延迟低，权限和状态好管，出问题好定位。给“帮 User 增加一个 email 字段”这种需求，设计需求、架构、编码、测试、审查、部署六个 Agent，看着专业，其实是把一次函数调用变成了一场内部会议。</p> <p>适合它的场景有：知识助手、FAQ、文档助手、编程 Copilot、简单查询、单工具调用。它开始不够用，是<strong>任务变复杂、下一步该做什么不再显而易见</strong>的时候。</p> <h3 id="2-react">2. ReAct</h3> <p>名字来自 Reason + Act，循环是：想一步，做一步，看结果，再想下一步。</p> <pre><code class="language-mermaid">graph TD
+    CON[用户问题] --&gt; TH[Reason 思考]
+    TH --&gt; ACT[Act 行动 / 调工具]
+    ACT --&gt; OBS[Observe 观察结果]
+    OBS --&gt; DEC{还有不确定?}
+    DEC --&gt;|是| TH
+    DEC --&gt;|否| FIN[得出结论]
+    style TH fill:#e3f2fd
+    style ACT fill:#e8f5e9
+    style OBS fill:#fff3e0
+    style FIN fill:#e8f5e9
+</code></pre> <p>现实里很多任务没法提前写死步骤。查“订单为什么没发货”，先查订单状态（已支付、未发货），再查库存（不足），再查补货计划（明天），最后得出结论：库存不足，预计明天补货。每一步都依赖上一步的返回，这正是 ReAct 擅长的。</p> <p>代价是自由度太高，常见问题有：</p> <ul> <li> <strong>工具调用过多</strong>：本来两个 API 能搞定的事，调了十几个。</li> <li> <strong>陷入循环</strong>：A → B → A → B。</li> <li> <strong>很难测试</strong>：同一个任务每次路径不同。</li> <li> <strong>成本不好估</strong>：每一步都要过一次模型和上下文。</li> </ul> <h3 id="3-plan--execute">3. Plan &amp; Execute</h3> <p>针对 ReAct 的不可控，一个自然的想法是：先把计划做出来，再执行。Planner 负责拆解，Executor 负责执行。</p> <p>比如“分析客户采购下降原因并给出跟进方案”，可以先拆成下面几步：</p> <pre><code class="language-mermaid">graph TD
+    Q[任务] --&gt; PL[Planner 拆解计划]
+    PL --&gt; ST1[查客户信息]
+    ST1 --&gt; ST2[查近一年订单]
+    ST2 --&gt; ST3[分析趋势]
+    ST3 --&gt; ST4[查客服记录]
+    ST4 --&gt; ST5[归因]
+    ST5 --&gt; ST6[出策略]
+    ST6 --&gt; ST7[创建任务]
+    style PL fill:#e3f2fd
+    style ST7 fill:#f3e5f5
+</code></pre> <p>好处是结构清楚、容易监控，失败时能定位到具体哪一步，而不是只收到一句“任务执行失败”。</p> <p>前提是任务适合提前规划。像“帮我查一下这个客户最近有什么异常”，一开始根本不知道要查什么，硬做计划，多半做到一半发现计划本身就是错的。</p> <p>所以 ReAct 和 Plan &amp; Execute <strong>不是替代关系</strong>：前者适合动态探索，后者适合结构化任务。</p> <h2 id="04-第二组多种能力怎么组织">04 第二组：多种能力怎么组织</h2> <p>任务类型变多、工具变多之后，问题从“怎么决策”变成“怎么组织”。</p> <h3 id="4-multi-agent">4. Multi-Agent</h3> <p>典型结构是一个 Orchestrator 调度多个 Agent，各自有独立的 Prompt、工具、上下文和权限。</p> <pre><code class="language-mermaid">graph TD
+    O[Orchestrator] --&gt; A1[需求理解 Agent]
+    O --&gt; A2[架构分析 Agent]
+    O --&gt; A3[编码 Agent]
+    O --&gt; A4[测试 Agent]
+    O --&gt; A5[审查 Agent]
+    A1 --&gt; OUT[结果]
+    A2 --&gt; OUT
+    A3 --&gt; OUT
+    A4 --&gt; OUT
+    A5 --&gt; OUT
+    style O fill:#e3f2fd
+    style OUT fill:#f3e5f5
+</code></pre> <p>不少文章把它理解为“任务太复杂，所以多搞几个 Agent”。我理解更准确的说法是：<strong>它解决的是专业分工，而不是任务复杂度。</strong></p> <p>比如企业内的 AI Coding：需求理解、架构分析、代码搜索、编码、测试、审查，各自需要的工具和知识差别很大。全塞给一个 Agent，Prompt 和工具列表会膨胀到失控，这时候拆分才有意义。</p> <p>代价是协作复杂度。A 传给 B，B 传给 C，任何一环出错都会向后传导；一旦互相通信，关系很快就理不清。Agent 数量增加，复杂度不是线性增长的。所以拆分的前提是<strong>分工真的存在</strong>，而不是“Agent 越多越强”。</p> <h3 id="5-router--skill">5. Router + Skill</h3> <p>我认为这是企业 AI Coding、内部 AI 平台里最值得关注、也最容易被忽略的一种。</p> <p>Router 负责识别用户意图，再把任务交给对应的 Skill。用户说“帮我看看这个接口为什么测试失败”，走 Debug Skill；说“给这个接口生成测试用例”，走 Test Generation Skill。</p> <pre><code class="language-mermaid">graph TD
+    U[用户请求] --&gt; R[Router 识别意图]
+    R --&gt;|接口测试失败| D[Debug Skill]
+    R --&gt;|生成测试用例| T[Test Generation Skill]
+    R --&gt;|代码审查| CR[Code Review Skill]
+    D --&gt; OUT[结果]
+    T --&gt; OUT
+    CR --&gt; OUT
+    style R fill:#e3f2fd
+    style OUT fill:#f3e5f5
+</code></pre> <p>Skill 可以理解为：一个工程师处理某类问题时遵循的标准做法。以代码审查为例，读需求、读规范、分析变更范围、检查依赖、检查异常处理、检查安全风险、跑测试、输出报告。这和只对模型说一句“帮我 Review 一下”完全不同：后者靠模型临场发挥，前者把方法固化成了可复用的能力。</p> <p>企业里的任务其实高度“类型化”：需求分析、代码生成、Bug 修复、单元测试、Code Review、数据库分析……每类都有相对固定的方法。这时候与其拆一堆 Agent，不如做好分流，把每类任务的方法沉淀成 Skill。</p> <p>和 Multi-Agent 的区别可以这样记：<strong>Multi-Agent 关心“谁来做”，Router + Skill 关心“用哪套方法做”</strong>。两者也能叠加，比如 Router 分流到 Coding Agent，再由它调用 Coding Skill。</p> <h3 id="6-blackboard">6. Blackboard</h3> <p>Multi-Agent 再复杂一步，会遇到信息共享问题。Agent 两两直接通信，规模一大就变成蜘蛛网；Reviewer 发现问题要回头找 Analysis，Analysis 又要回头找 Data。</p> <p>Blackboard 的思路，是不让 Agent 之间互相调用，而是建一个<strong>共享状态空间</strong>，里面放任务目标、已验证的事实、待解决的问题、中间产物、审核意见、任务状态。各个 Agent 围绕它读写：Research 写入事实，Analysis 读取后继续分析，Writer 据此出报告，不必把完整历史反复传一遍。</p> <pre><code class="language-mermaid">graph TD
+    BB[共享黑板：任务目标 / 事实 / 待解问题 / 中间产物 / 审核意见]
+    R[Research 写入事实] --&gt; BB
+    A[Analysis 读取分析] --&gt; BB
+    W[Writer 据此出报告] --&gt; BB
+    RV[Reviewer 写入意见] --&gt; BB
+    style BB fill:#f3e5f5
+    style R fill:#e3f2fd
+    style A fill:#e8f5e9
+    style W fill:#fff3e0
+    style RV fill:#e8f5e9
+</code></pre> <p>它也带来新问题：谁有权修改？多个 Agent 同时写怎么办？如何保证一致性？某个结论是谁写进去的？写错了怎么回滚？</p> <p>所以 Blackboard 不是答案，它只是把问题从“Agent 之间怎么通信”换成了“Agent 怎么围绕共享状态协作”。对长任务、多角色的场景，这个换法通常更合适。</p> <h2 id="05-第三组要上生产就得可控">05 第三组：要上生产，就得可控</h2> <h3 id="7-graph--workflow">7. Graph / Workflow</h3> <p>前面几种解决的是怎么思考、怎么规划、怎么协作。到了生产环境，问题会变得很现实：怎么保证它按业务规则可靠地执行？</p> <p>聊天可以错一次，企业流程往往不行。看一个例子，用户说：</p> <blockquote> <p>我上周三买的那笔订单扣了两次款，一共 398 块，到现在货还没发。客服机器人让我等 48 小时，可我周五就要出差，赶不上就别发了，直接把多扣的钱退给我。</p> </blockquote> <p>普通 LLM 大概会回：“很抱歉给您带来不便，建议您联系客服申请退款。”</p> <p>但真要处理，得回答一堆问题：真的扣了两次吗？订单发货了吗？符合退款条件吗？该退多少？超没超出自动处理的权限？要不要人工审核？这些都不能靠语言生成来解决。一个合格的流程更像这样：</p> <pre><code class="language-mermaid">graph TD
+    I[意图识别] --&gt; O[查订单]
+    O --&gt; P[查支付记录]
+    P --&gt; DUP{重复扣款?}
+    DUP --&gt;|否| NORMAL[提示正常 / 转人工]
+    DUP --&gt;|是| LOG[查物流]
+    LOG --&gt; SHIP{已发货?}
+    SHIP --&gt;|是| AFTER[转售后流程]
+    SHIP --&gt;|否| AMT[计算应退金额]
+    AMT --&gt; RULE[检查退款规则]
+    RULE --&gt; AUD{需人工审核?}
+    AUD --&gt;|是| HUMAN[人工审核]
+    AUD --&gt;|否| AUTO[自动退款]
+    AUTO --&gt; UPD[更新订单]
+    UPD --&gt; AUDIT[写审计日志]
+    style HUMAN fill:#fff3e0
+    style AUTO fill:#e8f5e9
+    style AUDIT fill:#e3f2fd
+</code></pre> <p>这时候重要的已经不是 Agent 会不会思考，而是它能不能在一个<strong>确定、可追踪、可审计</strong>的流程里行动。Graph / Workflow 的做法，就是把任务拆成明确的节点和状态，每个节点各自定义输入输出、可用工具、权限、校验、超时和重试策略。</p> <p>Workflow 和 Graph 常一起出现。前者强调流程（审批、审核、执行、完成），后者强调节点、状态和条件，能表达分支、循环、并行和状态迁移。企业里通常是两者结合：用 Graph 描述状态和执行关系，用 Workflow 承载业务流程。</p> <h2 id="06-怎么选从任务本身出发">06 怎么选：从任务本身出发</h2> <p>落地时，别先问“要不要做 Multi-Agent”，可以按这几个问题逐个过：</p> <table> <thead> <tr> <th>问题</th> <th>考虑</th> </tr> </thead> <tbody> <tr> <td>任务很简单吗？问答、总结、单工具调用</td> <td> <strong>Single Agent</strong>，别为架构而架构</td> </tr> <tr> <td>下一步依赖上一步结果，工具选择不确定？</td> <td><strong>ReAct</strong></td> </tr> <tr> <td>步骤能提前拆清楚？</td> <td><strong>Plan &amp; Execute</strong></td> </tr> <tr> <td>有明确的专业分工，各有工具、知识、权限？</td> <td><strong>Multi-Agent</strong></td> </tr> <tr> <td>任务类型很多，每类都有成熟做法？</td> <td><strong>Router + Skill</strong></td> </tr> <tr> <td>多个 Agent 要共同维护复杂状态？</td> <td><strong>Blackboard</strong></td> </tr> <tr> <td>涉及审批、金额、权限、发布、生产操作、审计？</td> <td><strong>Graph / Workflow</strong></td> </tr> </tbody> </table> <h2 id="07-真实系统往往是组合">07 真实系统往往是组合</h2> <p>前面为了讲清楚，把 7 种架构分开讲了。真实的企业系统很少只用一种，更常见的是叠加。比如一个 AI Coding 平台：</p> <pre><code class="language-mermaid">graph LR
+    U[用户需求] --&gt; R[Router]
+    R --&gt; RS[Requirement Skill]
+    RS --&gt; P[Planner]
+    P --&gt; CA[Coding Agent / Code Skill]
+    CA --&gt; M[MCP]
+    M --&gt; G[Git / DB / Test]
+    G --&gt; RV[Review Skill]
+    RV --&gt; W[Workflow]
+    W --&gt; PR[提交 PR]
+    style R fill:#e3f2fd
+    style CA fill:#e8f5e9
+    style W fill:#f3e5f5
+    style PR fill:#e8f5e9
+</code></pre> <p>这里同时出现了 Router、Skill、Plan &amp; Execute、Agent、MCP 和 Workflow，并不冲突，因为它们处在不同层面：有的管决策，有的管能力，有的管流程。</p> <p>再往上一层，企业还需要一套把模型“管起来”的东西：权限、工具编排、上下文、记忆、错误恢复、人工审批、审计、可观测、成本控制。这一层可以统称为 <strong>Harness</strong>。一句话概括：<strong>模型负责想，Harness 负责怎么安全地做。</strong> 所以现在做 Agent，只研究 Prompt 已经不够了。</p> <p>如果继续往企业深处走，还会碰到更底层的问题：AI 怎么理解“客户”“订单”“库存”这些概念、它们之间是什么关系、哪些数据能改、哪些动作要审批。这就引出企业语义层（Ontology），不过那是另一篇文章的话题了。</p> <h2 id="写在最后别一上来就做超级-agent">写在最后：别一上来就做“超级 Agent”</h2> <p>现在做 Agent 的团队，容易走两个极端。</p> <p>一个是先做“万能 Agent”，挂上 100 个 Tool、50 个 Skill、20 套 Prompt，最后没人说得清一个任务为什么走了这条路径。</p> <p>另一个是一上来就 Multi-Agent，一个简单任务也拆成 Planner、Research、Coder、Reviewer、Executor。结果是模型调用多了，系统复杂了，问题没有真正解决。</p> <p>比较稳的路径反过来：</p> <ol> <li>先用 <strong>Single Agent</strong> 把任务做简单；</li> <li>遇到动态工具调用的问题，再引入 <strong>ReAct</strong>；</li> <li>步骤趋于固定，用 <strong>Plan &amp; Execute</strong>；</li> <li>专业能力需要隔离，拆 Agent 或沉淀 <strong>Skill</strong>；</li> <li>任务类型变多，加 <strong>Router</strong>；</li> <li>共享状态越来越复杂，上 <strong>Blackboard</strong>；</li> <li>业务流程需要强控制，落到 <strong>Workflow / Graph</strong>。</li> </ol> <blockquote> <p><strong>架构应该被业务复杂度推着走，而不是被技术热点推着走。</strong></p> </blockquote> <p>最后回到开头的问题。成熟的 Agent 设计，问的不是“最先进的架构是什么”，而是“这个业务需要多少智能，又需要多少确定性”。理解、推理、规划、判断、生成，交给 LLM；权限、流程、状态、校验、重试、回滚、审计，交给工程系统。中间靠 Router、Skill、Tool、MCP、Memory 和 Workflow 把两边接起来。</p> <p>目标不是让 Agent 无所不能，而是让它在一个设计良好的系统里，知道什么时候自己决定，什么时候调工具，什么时候照 Skill 走，什么时候进入 Workflow，什么时候停下来等人。</p> <p>这也是 Agent 从 Demo 走向企业系统的分水岭。</p> </div> </article> <div id="giscus_thread" style="max-width: 930px; margin: 0 auto;"> <br> <script>
+      let giscusTheme = determineComputedTheme();
+      let giscusAttributes = {
+        src: 'https://giscus.app/client.js',
+        'data-repo': 'XuYuanzhe/XuYuanzhe.github.io',
+        'data-repo-id': 'R_kgDOPSYiIg',
+        'data-category': 'Announcements',
+        'data-category-id': 'DIC_kwDOPSYiIs4CtexH',
+        'data-mapping': 'title',
+        'data-strict': '1',
+        'data-reactions-enabled': '1',
+        'data-emit-metadata': '0',
+        'data-input-position': 'bottom',
+        'data-theme': giscusTheme,
+        'data-lang': 'zh-CN',
+        crossorigin: 'anonymous',
+        async: '',
+      };
+
+      let giscusScript = document.createElement('script');
+      Object.entries(giscusAttributes).forEach(([key, value]) => giscusScript.setAttribute(key, value));
+      document.getElementById('giscus_thread').appendChild(giscusScript);
+    </script> <noscript>Please enable JavaScript to view the <a href="http://giscus.app/?ref_noscript" rel="external nofollow noopener" target="_blank">comments powered by giscus.</a> </noscript> </div> </div> </div> <footer class="fixed-bottom" role="contentinfo"> <div class="container mt-0"> © Copyright 2026 Xu Yuanzhe. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. Photos from <a href="https://unsplash.com" target="_blank" rel="external nofollow noopener">Unsplash</a>. </div> </footer> <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script> <script src="/assets/js/bootstrap.bundle.min.js"></script> <script src="https://cdn.jsdelivr.net/npm/mdbootstrap@4.20.0/js/mdb.min.js" integrity="sha256-NdbiivsvWt7VYCt6hYNT3h/th9vSTL4EDWeGs5SN3DA=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?a0db7e5d5c70cc3252b3138b0c91dcaf" type="text/javascript"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/js/zoom.js?85ddb88934d28b74e78031fd54cf8308"></script> <script defer src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.22.4/dist/bootstrap-table.min.js" integrity="sha256-4rppopQE9POKfukn2kEvhJ9Um25Cf6+IDVkARD0xh78=" crossorigin="anonymous"></script> <script src="/assets/js/no_defer.js?2781658a0a2b13ed609542042a859126"></script> <script defer src="/assets/js/common.js?e0514a05c5c95ac1a93a8dfd5249b92e"></script> <script defer src="/assets/js/copy_code.js?c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?d9f17b6adc2311cbabd747f4538bb15f"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/js/mathjax-setup.js?a5bb4e6a542c546dd929b24b8b236dfd"></script> <script defer src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6" crossorigin="anonymous"></script> <script defer src="/assets/js/progress-bar.js?2f30e0e6801ea8f5036fa66e1ab0a71a" type="text/javascript"></script> <script src="/assets/js/vanilla-back-to-top.min.js?f40d453793ff4f64e238e420181a1d17"></script> <script>
+    addBackToTop();
+  </script> </body> </html>

@@ -23,7 +23,29 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/repositories/";
           },
-        },{id: "post-高性价比人生指南",
+        },{id: "post-从单-agent-到企业级-workflow-讲透-agent-的-7-种主流架构",
+        
+          title: "从单 Agent 到企业级 Workflow：讲透 Agent 的 7 种主流架构",
+        
+        description: "Single Agent、ReAct、Plan &amp; Execute、Multi-Agent、Router + Skill、Blackboard、Graph / Workflow，逐一拆解它们到底在解决什么问题，以及面对一个具体业务该怎么选。",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/agent-architectures/";
+          
+        },
+      },{id: "post-ai-agent-的手脚-接口与操作手册-一次讲透-tools-mcp-和-skills",
+        
+          title: "AI Agent 的手脚、接口与操作手册：一次讲透 Tools、MCP 和 Skills",
+        
+        description: "从「能执行」到「能连接」再到「能按专业方法完成任务」，拆解企业 Agent 架构里 Tools、MCP、Skills 三者到底各管什么，以及它们应该如何配合。",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/tools-mcp-skills/";
+          
+        },
+      },{id: "post-高性价比人生指南",
         
           title: "高性价比人生指南",
         
