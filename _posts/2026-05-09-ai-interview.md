@@ -26,25 +26,101 @@ toc:
 
 **问：** 是说 Agent 是 Harness 工程的产物？
 
-> 没错，Harness 就像一套乐高积木和说明书，Agent 就是拿这套乐高搭出来的那个机器人。Harness 是手段和系统，Agent 是结果和实体。  
+> 没错，Harness 就像一套乐高积木和说明书，Agent 就是拿这套乐高搭出来的那个机器人。Harness 是手段和系统，Agent 是结果和实体。
 > 同一个 Harness（Codex、Pi、Cursor）可以跑不同 Agent（不同 prompt、不同工具集、不同终止策略）；同一个 Agent 也能跑在不同 Harness 上。
 
 **问：** 能展开讲讲演进的过程吗？
 
-> 可以，复杂性是一点一点补出来的，每一层都在解决上一层留下的坑。  
-> 一行代码时代：LLM 读输入、吐输出、然后结束，模型只做一件事就是把输入变成输出。  
-> ↓ `answer = LLM(prompt)`  
-> 多轮上下文：调用前把规则、历史、输入重新再拼一遍，模型其实什么都没记住，是应用每次把历史重新交回给它。  
-> ↓ `context = [system_rules, chat_history, user_input]`  
-> ReAct 循环：模型提出动作、环境反馈观察、观察进入下一轮决策，模型依旧只负责生成文字，真正让这个圈转起来的，是循环本身。  
-> ↓ `while not finished: 请求模型 → 有工具调用就执行 → 结果写回 → 再请求`  
-> 工具协议：工具不能只靠猜得立规矩，每个工具有 schema、调用有 id、参数要校验、结果要对得上，文件/终端/浏览器都在扩展这套协议。  
-> ↓ `工具不是越多越好而是“够用且说得清”最好`  
+> 可以，复杂性是一点一点补出来的，每一层都在解决上一层留下的坑。
+>
+> 一行代码时代：LLM 读输入、吐输出、然后结束，模型只做一件事就是把输入变成输出。
+>
+> ↓ `answer = LLM(prompt)`
+>
+> 多轮上下文：调用前把规则、历史、输入重新再拼一遍，模型其实什么都没记住，是应用每次把历史重新交回给它。
+>
+> ↓ `context = [system_rules, chat_history, user_input]`
+>
+> ReAct 循环：模型提出动作、环境反馈观察、观察进入下一轮决策，模型依旧只负责生成文字，真正让这个圈转起来的，是循环本身。
+>
+> ↓ `while not finished: 请求模型 → 有工具调用就执行 → 结果写回 → 再请求`
+>
+> 工具协议：工具不能只靠猜得立规矩，每个工具有 schema、调用有 id、参数要校验、结果要对得上，文件/终端/浏览器都在扩展这套协议。
+>
+> ↓ `工具不是越多越好而是“够用且说得清”最好`
+>
 > Harness：把“下一步”放进明确的上下文、权限、状态和验证规则里，上面四层逐渐收敛成 Harness。
+
+```mermaid
+flowchart TB
+    LangSmith["LangSmith\n(观测/追踪, 各层都能用)"]
+
+    subgraph L0["底层能力（引擎）"]
+        LLM["LLM\n输入→输出"]
+        NLP["NLP\n(另一派系,不进Agent线)"]
+    end
+
+    subgraph L3["循环机制"]
+        AgentLoop["Agent Loop\n(决策循环)"]
+        Agent["Agent\n(循环+工具 产出的实体)"]
+        MultiAgent["MultiAgent\n(多循环协同)"]
+    end
+
+    subgraph L4["编排骨架（工具协议）"]
+        LangGraph["LangGraph\nState/Node/Edge/循环/checkpoint"]
+    end
+
+    subgraph L45["上层框架（半成品 Harness）"]
+        LangChainV1["LangChain V1\ncreate_agent"]
+        DeepAgents["deepagents\n+middleware/backend/profile"]
+    end
+
+    subgraph L5["成品 Harness（产品级）"]
+        OpenHands["OpenHands"]
+        Codex["Codex"]
+        Pi["Pi"]
+        OpenClaw["OpenClaw"]
+        Ekko["Ekko"]
+        DeepSeekHarness["DeepSeekHarness"]
+    end
+
+    subgraph L6["平台 / 宿主"]
+        Hermes["Hermes\n(调度多个agent的底座)"]
+    end
+
+    LLM --> Agent
+    AgentLoop --> Agent
+    LangGraph --> Agent
+    Agent --> MultiAgent
+
+    LangChainV1 --> DeepAgents
+    LangGraph --> LangChainV1
+    LangGraph --> DeepAgents
+
+    DeepAgents --> OpenHands
+    DeepAgents --> Codex
+    DeepAgents --> Ekko
+    DeepAgents --> Pi
+    DeepAgents --> DeepSeekHarness
+
+    Codex --> Hermes
+    Ekko --> Hermes
+
+    LangSmith -.-> Agent
+    LangSmith -.-> LangGraph
+    LangSmith -.-> Ekko
+
+    NLP -.-> LLM
+```
 
 **问：** Prompt 工程和 Harness 工程的区别？
 
 > 模型就像一台发动机，Prompt 是你怎么踩油门、怎么操作它；Harness 就是把它装进车架、接上方向盘、油箱、传动轴，让它能真正开起来上路。一个是会"说话"，一个是会"干活"。
+
+**问：** Harness 和 LLM 的关系是怎么样的？
+
+> LLM 决定上限，Harness 决定下限。模型是 CPU，Harness 是操作系统。CPU 换代很快，但决定一个任务能不能稳定跑完的，往往是调度、内存管理、文件系统和权限模型。
+> 同一个模型，同一个任务：修好一个失败的测试，并解释原因。第一套 Harness 跑了 37 步，调用 19 次工具，烧掉 21 万 token；第二套只用了 16 步、8 次工具、9 万 token。两边最后都改对了，但成本差了 2.3 倍，耗时差了近三倍。
 
 **问：** 什么是大语言模型，LLM 的本质是什么？
 
@@ -172,9 +248,9 @@ toc:
 
 **问：** 那你怎么理解：能力、工具、技能、任务单元的边界？
 
-> 能力（Capability）→ 按接入系统划分的能力边界，例如 aws、github、jira  
-> 工具（Tool）→ 有明确输入格式的单一动作  
-> 技能（Skill）→ 引用工具，并说明如何组合使用  
+> 能力（Capability）→ 按接入系统划分的能力边界，例如 aws、github、jira
+> 工具（Tool）→ 有明确输入格式的单一动作
+> 技能（Skill）→ 引用工具，并说明如何组合使用
 > 任务单元（Operation）→ Agent 要查找并执行的工作，可由以上任一种方式实现
 
 **问：** 我看你还支持了 deepagents，什么是 deepagents？
@@ -243,5 +319,5 @@ toc:
 
 **问：** A2A 和 MCP 的区别是什么
 
-> A2A：水平方向。让 Agent 和 Agent 之间通信协作，一个 Agent 把任务委派给另一个 Agent，跨厂商、跨系统都行，核心是“任务委派 + 结果回传”；  
+> A2A：水平方向。让 Agent 和 Agent 之间通信协作，一个 Agent 把任务委派给另一个 Agent，跨厂商、跨系统都行，核心是“任务委派 + 结果回传”；
 > MCP：垂直方向。让一个 Agent 够到外部能力——数据库、API、文件系统。协议是 client-server，Agent 调工具。
