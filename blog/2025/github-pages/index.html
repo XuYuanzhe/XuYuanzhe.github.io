@@ -45,7 +45,7 @@ chart:
   vega_lite: true   # 支持 vega lite 图表
   echarts: true     # 支持 echarts 图表
   chartjs: true     # 支持 chart.js 图表
-</code></pre></div></div> <p>添加完文章后，可以通过 <code class="language-plaintext highlighter-rouge">npx prettier --write "**/*.md"</code> 来检查 <code class="language-plaintext highlighter-rouge">_posts</code> 目录下的文章格式是否正确。</p> <p>安装 prettier 工具很简单，只需要执行 <code class="language-plaintext highlighter-rouge">npm install --save-dev prettier</code></p> <p>如果安装成功执行报错：</p> <div class="language-shell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">[</span>error] Cannot find package <span class="s1">'@shopify/prettier-plugin-liquid'</span> imported from /Users/xuyuanzhe/path/XuYuanzhe.github.io/_posts/noop.js
+</code></pre></div></div> <p>添加完文章后，可以通过 <code class="language-plaintext highlighter-rouge">npx prettier . --write"</code> 来检查 <code class="language-plaintext highlighter-rouge">_posts</code> 目录下的文章格式是否正确。</p> <p>安装 prettier 工具很简单，只需要执行 <code class="language-plaintext highlighter-rouge">npm install --save-dev prettier</code></p> <p>如果安装成功执行报错：</p> <div class="language-shell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">[</span>error] Cannot find package <span class="s1">'@shopify/prettier-plugin-liquid'</span> imported from /Users/xuyuanzhe/path/XuYuanzhe.github.io/_posts/noop.js
 </code></pre></div></div> <p>是因为插件缺失，安装一下 Shopify 插件即可 <code class="language-plaintext highlighter-rouge">npm install --save-dev @shopify/prettier-plugin-liquid</code></p> </div> </article> <div id="giscus_thread" style="max-width: 930px; margin: 0 auto;"> <br> <script>
       let giscusTheme = determineComputedTheme();
       let giscusAttributes = {
