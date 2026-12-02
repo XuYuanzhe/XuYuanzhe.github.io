@@ -8,6 +8,7 @@ tags: AI
 categories: 技术
 giscus_comments: true # 支持评论
 pretty_table: true # 表格
+featured: true
 toc:
   sidebar: left
 ---
