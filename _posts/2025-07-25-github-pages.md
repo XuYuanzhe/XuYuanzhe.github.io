@@ -195,7 +195,7 @@ chart:
   chartjs: true     # 支持 chart.js 图表
 ```
 
-添加完文章后，可以通过 `npx prettier --write "**/*.md"` 来检查 `_posts` 目录下的文章格式是否正确。
+添加完文章后，可以通过 `npx prettier . --write"` 来检查 `_posts` 目录下的文章格式是否正确。
 
 安装 prettier 工具很简单，只需要执行 `npm install --save-dev prettier`
 
