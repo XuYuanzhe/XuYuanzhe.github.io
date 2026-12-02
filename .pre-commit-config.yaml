@@ -4,7 +4,22 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.3.0
     hooks:
-      - id: trailing-whitespace
-      - id: end-of-file-fixer
       - id: check-yaml
       - id: check-added-large-files
+
+  # 用本地 node_modules 里的 prettier，保证和 CI / package-lock 完全一致
+  - repo: local
+    hooks:
+      - id: prettier
+        name: prettier (auto format)
+        entry: node_modules/.bin/prettier --write
+        language: system
+        files: '\.(md|liquid|html|css|scss|js|json|ya?ml)$'
+        exclude: |
+          (?x)^(
+            assets/css/main\.scss|
+            _sass/font-awesome/.*|
+            _sass/tabler-icons/.*|
+            assets/js/distill.*|
+            lighthouse_results/.*
+          )$
