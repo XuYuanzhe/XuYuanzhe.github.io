@@ -13,7 +13,7 @@ toc:
 
 # Hermes + Web UI 本地部署指南（macOS Intel）
 
-本文档指导你在 macOS Intel 笔记本上完成 **Hermes Agent**（NousResearch 出品的 AI Agent 运行时）和 **hermes-web-ui**（可视化管理界面）的完整部署。
+本文档指导你在 macOS Intel 笔记本上完成 **Hermes Agent** 和 **hermes-web-ui**（可视化管理界面）的完整部署。
 
 ---
 
